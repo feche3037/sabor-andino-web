@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Precios de referencia
+{% endblock %}
+
+{% block content %}
+<p class="antetitulo">Regla 3 · Lo fija Gerencia</p>
+<div class="encabezado">
+<div><h1>Precios de referencia</h1>
+<p>{% if campania %}{{ campania }}: precio por kilo de cada producto.{% else %}Todavía no hay una campaña vigente.{% endif %}</p></div>
+</div>
+{% if campania %}
+{% if precios %}
+<div class="tabla-scroll" tabindex="0" role="region" aria-label="Precios">
+<table>
+<thead><tr><th scope="col">Producto</th><th scope="col">Precio por kilo</th><th scope="col">Fijado por</th></tr></thead>
+<tbody>
+{% for p in precios %}<tr><td><strong>{{ p.producto.nombre }}</strong><small>Lote {{ p.producto.lote|default:'—' }}</small></td><td class="numero">$ {{ p.precio_kg }}</td><td>{{ p.fijado_por }}<small>{{ p.actualizado|date:'d/m/Y H:i' }}</small></td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
+{% else %}
+<div class="vacio"><h2>No hay precios cargados para esta campaña</h2><p>Sin precio, no se pueden registrar comprobantes de ese producto.</p></div>
+{% endif %}
+{% if puede.fijar_precios %}
+<form method="post" class="panel">{% csrf_token %}<h2>Fijar o cambiar un precio</h2>{% include 'componentes/formulario.html' %}<button type="submit">Guardar precio</button></form>
+{% endif %}
+{% endif %}
+{% if puede.fijar_precios %}
+<div class="panel">
+<h2>Campañas</h2>
+<ul class="lista-simple">
+{% for c in campanias %}<li><span>{{ c }}{% if c.vigente %} <strong>(vigente)</strong>{% endif %}</span>
+{% if not c.vigente %}<form method="post" action="{% url 'precios:vigente' c.pk %}">{% csrf_token %}<button class="secundario chico" type="submit">Marcar como vigente</button></form>{% endif %}</li>{% endfor %}
+</ul>
+<form method="post" action="{% url 'precios:crear_campania' %}" class="en-linea">{% csrf_token %}<label for="id_anio">Nueva campaña (año)</label>{{ form_campania.anio }}<button type="submit">Crear</button></form>
+</div>
+{% endif %}
+{% endblock %}

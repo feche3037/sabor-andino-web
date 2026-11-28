@@ -10,4 +10,8 @@ urlpatterns = [
     path("pendiente/", views.pendiente, name="pendiente"),
     path("solicitudes/", views.solicitudes, name="solicitudes"),
     path("solicitudes/<int:pk>/resolver/", views.resolver, name="resolver"),
+    path("usuarios/", views.usuarios, name="usuarios"),
+    path("usuarios/<int:pk>/modificar/", views.modificar_usuario, name="modificar_usuario"),
+    path("perfil/", views.perfil, name="perfil"),
+    path("perfil/clave/", views.CambiarClaveView.as_view(), name="cambiar_clave"),
 ]

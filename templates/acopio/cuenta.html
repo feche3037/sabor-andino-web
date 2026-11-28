@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Cuenta de {{ productor.nombre_completo }}
+{% endblock %}
+
+{% block content %}
+<a class="volver" href="{% url 'acopio:saldos' %}">← Volver a saldos</a>
+<p class="antetitulo">{{ campania|default:'Sin campaña vigente' }} · {{ productor.localidad }}</p>
+<div class="encabezado"><h1>Cuenta de {{ productor.apellido }}, {{ productor.nombre }}</h1></div>
+{% if c %}
+<div class="resumen">
+<div><span>Kilos netos entregados</span><strong>{{ c.total_kilos }}</strong></div>
+<div><span>Importe de comprobantes</span><strong>$ {{ c.total_importe }}</strong></div>
+<div><span>Anticipos</span><strong>$ {{ c.total_anticipos }}</strong></div>
+<div><span>Saldo a pagar</span><strong>$ {{ c.saldo }}</strong></div>
+</div>
+<p>Próxima fecha de pago: <strong>{{ c.proximo_pago|date:'d/m/Y'|default:'sin vencimientos pendientes' }}</strong>. Los comprobantes anulados no se cuentan.</p>
+<h2>Comprobantes</h2>
+<div class="tabla-scroll" tabindex="0" role="region" aria-label="Comprobantes del productor">
+<table>
+<thead><tr><th scope="col">Número</th><th scope="col">Producto</th><th scope="col">Kilos netos</th><th scope="col">Importe</th><th scope="col">Fecha de pago</th></tr></thead>
+<tbody>
+{% for x in c.comprobantes %}<tr><td><a href="{{ x.get_absolute_url }}">{{ x.numero }}</a></td><td>{{ x.producto.nombre }}</td><td class="numero">{{ x.kilos_netos }}</td><td class="numero">$ {{ x.importe }}</td><td>{{ x.fecha_pago|date:'d/m/Y' }}</td></tr>{% empty %}<tr><td colspan="5">Sin comprobantes en la campaña.</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
+<h2>Anticipos</h2>
+<ul class="lista-simple">
+{% for a in c.anticipos %}<li>{{ a.fecha|date:'d/m/Y' }} · $ {{ a.importe }} <small>autorizó {{ a.autorizado_por }}</small></li>{% empty %}<li>Sin anticipos.</li>{% endfor %}
+</ul>
+{% else %}
+<div class="vacio"><h2>No hay campaña vigente</h2></div>
+{% endif %}
+{% endblock %}

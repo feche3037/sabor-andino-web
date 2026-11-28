@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Nuevo anticipo
+{% endblock %}
+
+{% block content %}
+<div class="form-contenedor">
+<a class="volver" href="{% url 'acopio:anticipos' %}">← Volver a anticipos</a>
+<p class="antetitulo">{{ campania|default:'Sin campaña vigente' }}</p>
+<h1>Registrar anticipo</h1>
+<form method="post" class="panel">{% csrf_token %}{% include 'componentes/formulario.html' %}<div class="acciones">
+<button type="submit">Registrar anticipo</button>
+<a href="{% url 'acopio:anticipos' %}">Cancelar</a>
+</div>
+</form>
+</div>
+{% endblock %}

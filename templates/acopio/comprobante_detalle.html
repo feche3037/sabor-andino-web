@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Comprobante {{ c.numero }}
+{% endblock %}
+
+{% block content %}
+<a class="volver" href="{% url 'acopio:comprobantes' %}">← Volver a comprobantes</a>
+<p class="antetitulo">{{ c.campania }} · {{ c.get_estado_display }}{% if c.carga_diferida %} · carga diferida{% endif %}</p>
+<div class="encabezado"><h1>Comprobante {{ c.numero }}</h1></div>
+<div class="detalle panel">
+<dl>
+<div><dt>Productor</dt><dd><a href="{{ c.productor.get_absolute_url }}">{{ c.productor }}</a></dd></div>
+<div><dt>Procedencia</dt><dd>{{ c.procedencia }}</dd></div>
+<div><dt>Producto</dt><dd>{{ c.producto }}</dd></div>
+<div><dt>Fecha de la entrega</dt><dd>{{ c.fecha_entrega|date:'d/m/Y H:i' }}</dd></div>
+<div><dt>Kilos brutos / tara</dt><dd>{{ c.kilos_brutos }} kg / {{ c.tara }} kg</dd></div>
+<div><dt>Kilos netos</dt><dd><strong>{{ c.kilos_netos }} kg</strong></dd></div>
+<div><dt>Humedad</dt><dd>{{ c.humedad }} %</dd></div>
+<div><dt>Precio de referencia</dt><dd>$ {{ c.precio_kg }} por kilo</dd></div>
+<div><dt>Importe</dt><dd><strong>$ {{ c.importe }}</strong></dd></div>
+<div><dt>Fecha de pago</dt><dd>{{ c.fecha_pago|date:'d/m/Y' }}</dd></div>
+{% if c.carga_diferida %}<div><dt>Comprobante en papel</dt><dd>Nº {{ c.numero_papel }}</dd></div>{% endif %}
+</dl>
+<p class="ayuda">Registrado por {{ c.registrado_por }} el {{ c.creado|date:'d/m/Y H:i' }}</p>
+{% if c.estado == 'anulado' %}
+<div class="aviso">Anulado por {{ c.anulado_por }} el {{ c.fecha_anulacion|date:'d/m/Y H:i' }}. Motivo: {{ c.motivo_anulacion }}</div>
+{% endif %}
+</div>
+{% if puede.anular and c.estado == 'registrado' %}
+<form method="post" action="{% url 'acopio:anular' c.pk %}" class="panel">{% csrf_token %}
+<h2>Anular comprobante</h2>
+<p>El comprobante no se borra: queda anulado, con el motivo, y su número no se vuelve a usar.</p>
+{% with form=form_anular %}{% include 'componentes/formulario.html' %}{% endwith %}
+<button class="peligro" type="submit">Anular comprobante</button>
+</form>
+{% endif %}
+{% endblock %}

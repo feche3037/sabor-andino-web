@@ -1,8 +1,8 @@
 /* Cambiá estas variables para adaptar la identidad de tu organización. */
 :root {
-  --marca:#13594f;
-  --marca-oscura:#0b4038;
-  --fondo:#f6f5f1;
+  --marca:#8f2a1c;
+  --marca-oscura:#6b1e13;
+  --fondo:#f5f3f1;
   --papel:#fff;
   --texto:#202d29;
   --suave:#566660;
@@ -532,3 +532,16 @@ button:disabled {
     scroll-behavior:auto!important;
   }
 }
+
+/* ---- Sabor Andino: agregados del grupo ---- */
+.en-linea { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; }
+.en-linea .campo { margin:0; }
+.en-linea select, .en-linea input { width:auto; min-width:160px; }
+.lista-simple { list-style:none; padding:0; margin:0 0 16px; }
+.lista-simple li { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 0; border-bottom:1px solid var(--borde); }
+.lista-simple form { margin:0; }
+button.chico, .boton.chico { min-height:34px; padding:4px 12px; font-size:.9em; }
+.oculto { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+.resumen > div { display:flex; flex-direction:column; padding:16px; background:var(--papel); border:1px solid var(--borde); border-radius:var(--radio); }
+.resumen > div span { color:var(--suave); font-size:.9em; }
+.resumen > div strong { font-size:1.5em; }

@@ -7,8 +7,13 @@ Solicitudes de acceso
 {% block content %}
 
 <p class="antetitulo">Administración de usuarios</p>
+<div class="encabezado">
+<div>
 <h1>Solicitudes de acceso</h1>
-<p>Verificá quién solicita acceso antes de habilitar su cuenta. La aprobación concede el rol de operador.</p>
+<p>Verificá quién solicita acceso antes de habilitar su cuenta. Al aprobarla, elegí su rol.</p>
+</div>
+<a href="{% url 'cuentas:usuarios' %}">Ver usuarios habilitados →</a>
+</div>
 <div class="solicitudes">
 {% for persona in solicitudes %}
 <article class="panel solicitud">
@@ -17,7 +22,13 @@ Solicitudes de acceso
 <p>{{ persona.username }} · {{ persona.email }}</p>
 <small>Solicitud del {{ persona.date_joined|date:'d/m/Y H:i' }}</small>
 </div>
-<form method="post" action="{% url 'cuentas:resolver' persona.pk %}">{% csrf_token %}<button name="accion" value="aprobar">Aprobar acceso</button>
+<form method="post" action="{% url 'cuentas:resolver' persona.pk %}">{% csrf_token %}
+<label for="rol-{{ persona.pk }}">Rol</label>
+<select id="rol-{{ persona.pk }}" name="rol">
+<option value="">Elegí un rol…</option>
+{% for valor, nombre in roles %}<option value="{{ valor }}">{{ nombre }}</option>{% endfor %}
+</select>
+<button name="accion" value="aprobar">Aprobar acceso</button>
 <button class="peligro" name="accion" value="rechazar">Rechazar</button>
 </form>
 </article>{% empty %}<div class="vacio">

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Nuevo comprobante
+{% endblock %}
+
+{% block content %}
+<div class="form-contenedor">
+<a class="volver" href="{% url 'acopio:comprobantes' %}">← Volver a comprobantes</a>
+<p class="antetitulo">{{ campania|default:'Sin campaña vigente' }}</p>
+<h1>Nuevo comprobante de acopio</h1>
+<p>El sistema calcula los kilos netos, el importe con el precio de referencia y la fecha de pago a 30 días. Si el comprobante se hizo en papel en Cachi, marcá <strong>carga diferida</strong> y completá el número del papel y la fecha real de la entrega.</p>
+<form method="post" class="panel">{% csrf_token %}{% include 'componentes/formulario.html' %}<div class="acciones">
+<button type="submit">Registrar comprobante</button>
+<a href="{% url 'acopio:comprobantes' %}">Cancelar</a>
+</div>
+</form>
+</div>
+{% endblock %}

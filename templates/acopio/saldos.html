@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Saldos pendientes
+{% endblock %}
+
+{% block content %}
+<p class="antetitulo">{{ campania|default:'Sin campaña vigente' }}</p>
+<div class="encabezado"><div><h1>Productores con saldo pendiente</h1><p>Ordenados por el próximo vencimiento de pago (30 días desde cada entrega).</p></div>
+<a href="{% url 'acopio:listado' %}">Comprobantes por período →</a></div>
+<div class="tabla-scroll" tabindex="0" role="region" aria-label="Saldos">
+<table>
+<thead><tr><th scope="col">Productor</th><th scope="col">Importe</th><th scope="col">Anticipos</th><th scope="col">Saldo</th><th scope="col">Próximo pago</th></tr></thead>
+<tbody>
+{% for f in filas %}<tr><td><a href="{% url 'acopio:cuenta' f.productor.pk %}">{{ f.productor }}</a><small>{{ f.productor.localidad }}</small></td><td class="numero">$ {{ f.total_importe }}</td><td class="numero">$ {{ f.total_anticipos }}</td><td class="numero"><strong>$ {{ f.saldo }}</strong></td><td>{{ f.proximo_pago|date:'d/m/Y'|default:'vencido' }}</td></tr>{% empty %}<tr><td colspan="5">No hay productores con saldo pendiente.</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
+{% endblock %}

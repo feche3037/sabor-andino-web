@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Productos
+{% endblock %}
+
+{% block content %}
+<a class="volver" href="{% url 'productores:lista' %}">← Volver a productores</a>
+<p class="antetitulo">Materia prima</p>
+<div class="encabezado">
+<div><h1>Productos y lotes</h1><p>Productos que acopia la empresa, con su lote.</p></div>
+{% if puede.editar_productos %}<a class="boton" href="{% url 'productores:producto_crear' %}">Agregar producto</a>{% endif %}
+</div>
+{% if object_list %}
+<div class="tabla-scroll" tabindex="0" role="region" aria-label="Productos">
+<table>
+<thead><tr><th scope="col">Producto</th><th scope="col">Lote</th><th scope="col">Presentación</th><th scope="col">Estado</th></tr></thead>
+<tbody>
+{% for p in object_list %}
+<tr><td><a href="{{ p.get_absolute_url }}"><strong>{{ p.nombre }}</strong></a></td><td>{{ p.lote|default:'—' }}</td><td>{{ p.presentacion|default:'—' }}</td><td>{% if p.activo %}Activo{% else %}Inactivo{% endif %}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% include 'componentes/paginacion.html' %}
+{% else %}
+<div class="vacio"><h2>Todavía no hay productos</h2><p>Compras o Gerencia cargan los productos con su lote.</p></div>
+{% endif %}
+{% endblock %}

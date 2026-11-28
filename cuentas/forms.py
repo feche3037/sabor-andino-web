@@ -45,3 +45,18 @@ class AccesoForm(AuthenticationForm):
 
     def clean_username(self):
         return self.cleaned_data["username"].strip().lower()
+
+
+class PerfilForm(forms.ModelForm):
+    """El usuario solo edita sus datos personales; el rol lo maneja Administración."""
+
+    class Meta:
+        model = Usuario
+        fields = ("first_name", "last_name", "email", "puesto")
+        labels = {"first_name": "Nombre", "last_name": "Apellido", "email": "Correo electrónico", "puesto": "Puesto"}
+
+    def clean_email(self):
+        value = self.cleaned_data["email"].strip().lower()
+        if Usuario.objects.filter(email__iexact=value).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError("Ese correo ya lo usa otra cuenta.")
+        return value

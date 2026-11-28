@@ -1,27 +1,34 @@
 from django.contrib.auth.decorators import login_required
 from django.db import connection
+from django.db.models import Sum
 from django.http import JsonResponse
 from django.shortcuts import render
-from catalogo.models import Producto, Categoria
+from acopio.models import Anticipo, Comprobante
 from cuentas.models import Usuario
+from cuentas.permisos import GESTIONAR_USUARIOS, tiene_rol
+from precios.models import Campania
+from productores.models import Productor
 
 
 @login_required
 def home(request):
+    campania = Campania.actual()
+    comprobantes = Comprobante.objects.filter(campania=campania, estado="registrado")
     return render(
         request,
         "inicio/home.html",
         {
-            "productos": Producto.objects.count(),
-            "categorias": Categoria.objects.count(),
+            "campania": campania,
+            "productores": Productor.objects.filter(activo=True).count(),
+            "comprobantes": comprobantes.count(),
+            "kilos": comprobantes.aggregate(s=Sum("kilos_netos"))["s"] or 0,
+            "anticipos": Anticipo.objects.filter(campania=campania).aggregate(s=Sum("importe"))["s"] or 0,
             "pendientes": (
                 Usuario.objects.filter(estado="pendiente").count()
-                if request.user.is_superuser
+                if tiene_rol(request.user, GESTIONAR_USUARIOS)
                 else None
             ),
-            "recientes": Producto.objects.select_related("categoria").order_by(
-                "-actualizado"
-            )[:5],
+            "recientes": Comprobante.objects.filter(campania=campania).select_related("productor", "producto")[:5],
         },
     )
 

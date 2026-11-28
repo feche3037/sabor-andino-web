@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Comprobantes por período
+{% endblock %}
+
+{% block content %}
+<p class="antetitulo">Cuentas y listados</p>
+<div class="encabezado"><div><h1>Comprobantes por período</h1><p>Filtrá por fechas de entrega y, si querés, por productor. No incluye comprobantes anulados.</p></div>
+<a href="{% url 'acopio:saldos' %}">Saldos pendientes →</a></div>
+<form method="get" class="panel en-linea">{% include 'componentes/formulario.html' %}<button type="submit">Filtrar</button></form>
+<div class="tabla-scroll" tabindex="0" role="region" aria-label="Listado">
+<table>
+<caption>{{ comprobantes|length }} comprobante{{ comprobantes|length|pluralize }} · {{ totales.kilos|default:0 }} kg netos · $ {{ totales.importe|default:0 }}</caption>
+<thead><tr><th scope="col">Fecha</th><th scope="col">Número</th><th scope="col">Productor</th><th scope="col">Producto</th><th scope="col">Kilos netos</th><th scope="col">Importe</th></tr></thead>
+<tbody>
+{% for x in comprobantes %}<tr><td>{{ x.fecha_entrega|date:'d/m/Y' }}</td><td><a href="{{ x.get_absolute_url }}">{{ x.numero }}</a></td><td>{{ x.productor }}</td><td>{{ x.producto.nombre }}</td><td class="numero">{{ x.kilos_netos }}</td><td class="numero">$ {{ x.importe }}</td></tr>{% empty %}<tr><td colspan="6">No hay comprobantes en ese período.</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
+{% endblock %}
