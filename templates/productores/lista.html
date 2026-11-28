@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Productores
+{% endblock %}
+
+{% block content %}
+
+<p class="antetitulo">Padrón de productores</p>
+<div class="encabezado">
+<div>
+<h1>Productores</h1>
+<p>Productores de los Valles Calchaquíes que entregan materia prima.</p>
+</div>
+{% if puede.editar_productores %}<a class="boton" href="{% url 'productores:crear' %}">Agregar productor</a>{% endif %}
+</div>
+<div class="herramientas">
+<form method="get" class="busqueda">
+<label for="buscar">Buscar por nombre, apellido, localidad o DNI/CUIT</label>
+<div>
+<input id="buscar" name="q" value="{{ request.GET.q }}" maxlength="100" type="search">
+<select name="estado" aria-label="Estado">
+<option value="">Activos</option>
+<option value="inactivos" {% if request.GET.estado == 'inactivos' %}selected{% endif %}>Inactivos</option>
+<option value="todos" {% if request.GET.estado == 'todos' %}selected{% endif %}>Todos</option>
+</select>
+<button type="submit">Buscar</button>
+</div>
+</form>
+<a href="{% url 'productores:productos' %}">Productos y lotes →</a>
+</div>
+
+{% if object_list %}
+<div class="tabla-scroll" tabindex="0" role="region" aria-label="Productores">
+<table>
+<caption>{{ paginator.count }} productor{{ paginator.count|pluralize:'es' }}</caption>
+<thead><tr><th scope="col">Productor</th><th scope="col">Localidad</th><th scope="col">DNI / CUIT</th><th scope="col">Estado</th></tr></thead>
+<tbody>
+{% for p in object_list %}
+<tr>
+<td><a href="{{ p.get_absolute_url }}"><strong>{{ p.apellido }}, {{ p.nombre }}</strong></a></td>
+<td>{{ p.localidad }}</td>
+<td>{{ p.dni_cuit }}</td>
+<td>{% if p.activo %}Activo{% else %}Inactivo{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% include 'componentes/paginacion.html' %}
+{% else %}
+<div class="vacio">
+<h2>{% if request.GET.q %}No encontramos coincidencias{% else %}Todavía no hay productores{% endif %}</h2>
+<p>{% if request.GET.q %}Probá con otro nombre o localidad.{% else %}Compras carga el padrón de productores.{% endif %}</p>
+</div>
+{% endif %}
+{% endblock %}

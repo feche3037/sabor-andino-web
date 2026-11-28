@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}
+{{ object.nombre }}
+{% endblock %}
+
+{% block content %}
+<a class="volver" href="{% url 'productores:productos' %}">← Volver a productos</a>
+<p class="antetitulo">Lote {{ object.lote|default:'sin lote' }}</p>
+<div class="encabezado">
+<h1>{{ object.nombre }}</h1>
+{% if puede.editar_productos %}<a class="boton" href="{% url 'productores:producto_editar' object.pk %}">Editar</a>{% endif %}
+</div>
+<div class="panel">
+<h2>Productores que lo entregan</h2>
+<ul class="lista-simple">
+{% for p in object.productores.all %}<li><a href="{{ p.get_absolute_url }}">{{ p.apellido }}, {{ p.nombre }}</a> <small>{{ p.localidad }}</small></li>{% empty %}<li>Ningún productor tiene este producto en su ficha.</li>{% endfor %}
+</ul>
+</div>
+{% endblock %}

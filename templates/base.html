@@ -15,19 +15,15 @@ Inicio
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header class="cabecera">
 <a class="marca" href="{% url 'inicio:home' %}">
-<span class="sello" aria-hidden="true">M</span>
-<span>{{ organizacion_nombre }}<small>Gestión de la organización</small>
+<span class="sello" aria-hidden="true">SA</span>
+<span>{{ organizacion_nombre }}<small>Especias del Norte · Acopio</small>
 </span>
 </a>
 
 {% if user.is_authenticated %}
 <div class="sesion">
 <span>{{ user.get_full_name|default:user.username }}<small>
-{% if user.is_superuser %}
-Administrador
-{% else %}
-Operador
-{% endif %}
+{{ user.rol_nombre }}
 </small>
 </span>
 <form method="post" action="{% url 'cuentas:logout' %}">{% csrf_token %}<button class="secundario" type="submit">Cerrar sesión</button>
@@ -38,25 +34,14 @@ Operador
 
 {% if user.is_authenticated %}
 <nav class="navegacion" aria-label="Principal">
-<a href="{% url 'inicio:home' %}"
-{% if request.resolver_match.app_name == 'inicio' %}
-aria-current="page"
-{% endif %}
->Inicio</a>
-<a href="{% url 'catalogo:lista' %}"
-{% if request.resolver_match.app_name == 'catalogo' %}
-aria-current="page"
-{% endif %}
->Catálogo</a>
-
-{% if user.is_superuser %}
-<a href="{% url 'cuentas:solicitudes' %}"
-{% if request.resolver_match.app_name == 'cuentas' %}
-aria-current="page"
-{% endif %}
->Solicitudes de acceso</a>
-<a href="{% url 'admin:index' %}">Administración</a>
-{% endif %}
+<a href="{% url 'inicio:home' %}" {% if request.resolver_match.app_name == 'inicio' %}aria-current="page"{% endif %}>Inicio</a>
+<a href="{% url 'productores:lista' %}" {% if request.resolver_match.app_name == 'productores' %}aria-current="page"{% endif %}>Productores</a>
+<a href="{% url 'acopio:comprobantes' %}" {% if request.resolver_match.app_name == 'acopio' and request.resolver_match.url_name in 'comprobantes nuevo detalle anticipos nuevo_anticipo' %}aria-current="page"{% endif %}>Acopio</a>
+<a href="{% url 'precios:precios' %}" {% if request.resolver_match.app_name == 'precios' %}aria-current="page"{% endif %}>Precios</a>
+{% if puede.cuentas %}<a href="{% url 'acopio:saldos' %}" {% if request.resolver_match.app_name == 'acopio' and request.resolver_match.url_name in 'saldos listado cuenta' %}aria-current="page"{% endif %}>Cuentas</a>{% endif %}
+{% if puede.usuarios %}<a href="{% url 'cuentas:solicitudes' %}" {% if request.resolver_match.app_name == 'cuentas' and request.resolver_match.url_name in 'solicitudes usuarios' %}aria-current="page"{% endif %}>Usuarios</a>{% endif %}
+<a href="{% url 'cuentas:perfil' %}" {% if request.resolver_match.app_name == 'cuentas' and request.resolver_match.url_name in 'perfil cambiar_clave' %}aria-current="page"{% endif %}>Mi perfil</a>
+{% if user.is_superuser %}<a href="{% url 'admin:index' %}">Administración del sistema</a>{% endif %}
 </nav>
 {% endif %}
 
@@ -69,7 +54,7 @@ aria-current="page"
 
 {% endblock %}
 </main>
-<footer>Práctica Profesional II <span>Instituto Superior del Milagro · Plantilla de aprendizaje</span>
+<footer>Sabor Andino S.R.L. · Grupo 3 · Práctica Profesional II <span>Instituto Superior del Milagro · Desarrollado sobre la plantilla de la cátedra</span>
 </footer>
 </body>
 </html>

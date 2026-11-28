@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Comprobantes de acopio
+{% endblock %}
+
+{% block content %}
+<p class="antetitulo">{{ campania|default:'Sin campaña vigente' }}</p>
+<div class="encabezado">
+<div><h1>Comprobantes de acopio</h1><p>Cada entrega de materia prima genera un comprobante con número único (regla 1).</p></div>
+{% if puede.registrar_acopio %}<a class="boton" href="{% url 'acopio:nuevo' %}">Nuevo comprobante</a>{% endif %}
+</div>
+<div class="herramientas">
+<form method="get" class="busqueda"><label for="buscar">Buscar por número, número en papel o productor</label>
+<div><input id="buscar" name="q" value="{{ request.GET.q }}" maxlength="60" type="search"><button type="submit">Buscar</button></div></form>
+<a href="{% url 'acopio:anticipos' %}">Anticipos →</a>
+</div>
+{% if comprobantes %}
+<div class="tabla-scroll" tabindex="0" role="region" aria-label="Comprobantes">
+<table>
+<thead><tr><th scope="col">Número</th><th scope="col">Productor</th><th scope="col">Producto</th><th scope="col">Kilos netos</th><th scope="col">Importe</th><th scope="col">Estado</th></tr></thead>
+<tbody>
+{% for c in comprobantes %}
+<tr>
+<td><a href="{{ c.get_absolute_url }}"><strong>{{ c.numero }}</strong></a><small>{{ c.fecha_entrega|date:'d/m/Y H:i' }}{% if c.carga_diferida %} · papel {{ c.numero_papel }}{% endif %}</small></td>
+<td>{{ c.productor }}</td><td>{{ c.producto.nombre }}</td>
+<td class="numero">{{ c.kilos_netos }} kg</td><td class="numero">$ {{ c.importe }}</td>
+<td>{{ c.get_estado_display }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% else %}
+<div class="vacio"><h2>No hay comprobantes para mostrar</h2><p>Los comprobantes de la campaña vigente aparecen acá.</p></div>
+{% endif %}
+{% endblock %}

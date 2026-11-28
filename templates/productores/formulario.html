@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}
+{% if object %}Editar{% else %}Agregar{% endif %} productor
+{% endblock %}
+
+{% block content %}
+<div class="form-contenedor">
+<a class="volver" href="{% url 'productores:lista' %}">← Volver a productores</a>
+<p class="antetitulo">Padrón de productores</p>
+<h1>{% if object %}Editar productor{% else %}Agregar productor{% endif %}</h1>
+<form method="post" class="panel">{% csrf_token %}{% include 'componentes/formulario.html' %}<div class="acciones">
+<button type="submit">Guardar productor</button>
+<a href="{% url 'productores:lista' %}">Cancelar</a>
+</div>
+</form>
+</div>
+{% endblock %}

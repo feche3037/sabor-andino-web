@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Usuarios
+{% endblock %}
+
+{% block content %}
+
+<p class="antetitulo">Administración de usuarios</p>
+<div class="encabezado">
+<div>
+<h1>Usuarios habilitados</h1>
+<p>Cambiá el rol de una persona o desactivá su cuenta. Las cuentas no se borran: así se conserva quién cargó cada registro.</p>
+</div>
+<a href="{% url 'cuentas:solicitudes' %}">Ver solicitudes pendientes →</a>
+</div>
+{% if usuarios %}
+<div class="tabla-scroll" tabindex="0" role="region" aria-label="Usuarios">
+<table>
+<caption>{{ usuarios|length }} usuario{{ usuarios|length|pluralize }}</caption>
+<thead><tr><th scope="col">Persona</th><th scope="col">Rol y estado</th></tr></thead>
+<tbody>
+{% for u in usuarios %}
+<tr>
+<td><strong>{{ u.get_full_name|default:u.username }}</strong><small>{{ u.username }} · {{ u.email }}</small></td>
+<td>
+<form method="post" action="{% url 'cuentas:modificar_usuario' u.pk %}" class="en-linea">{% csrf_token %}
+<label class="oculto" for="rol-{{ u.pk }}">Rol de {{ u }}</label>
+<select id="rol-{{ u.pk }}" name="rol">
+{% for valor, nombre in roles %}<option value="{{ valor }}" {% if u.rol == valor %}selected{% endif %}>{{ nombre }}</option>{% endfor %}
+</select>
+<label class="oculto" for="activo-{{ u.pk }}">Estado de {{ u }}</label>
+<select id="activo-{{ u.pk }}" name="activo">
+<option value="si" {% if u.is_active %}selected{% endif %}>Activo</option>
+<option value="no" {% if not u.is_active %}selected{% endif %}>Desactivado</option>
+</select>
+<button class="secundario" type="submit">Guardar</button>
+</form>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% else %}
+<div class="vacio"><h2>Todavía no hay usuarios aprobados</h2><p>Aprobá las solicitudes de acceso para habilitar a las personas.</p></div>
+{% endif %}
+{% endblock %}

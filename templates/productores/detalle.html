@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}
+{{ object.nombre_completo }}
+{% endblock %}
+
+{% block content %}
+
+<a class="volver" href="{% url 'productores:lista' %}">← Volver a productores</a>
+<p class="antetitulo">{{ object.localidad }} · {% if object.activo %}Activo{% else %}Inactivo{% endif %}</p>
+<div class="encabezado">
+<h1>{{ object.apellido }}, {{ object.nombre }}</h1>
+<div class="acciones">
+{% if puede.cuentas %}<a class="boton secundario" href="{% url 'acopio:cuenta' object.pk %}">Ver cuenta</a>{% endif %}
+{% if puede.editar_productores %}<a class="boton" href="{% url 'productores:editar' object.pk %}">Editar</a>{% endif %}
+</div>
+</div>
+<div class="detalle panel">
+<dl>
+<div><dt>DNI / CUIT</dt><dd>{{ object.dni_cuit }}</dd></div>
+<div><dt>Celular</dt><dd>{{ object.celular|default:'—' }}</dd></div>
+<div><dt>Dirección</dt><dd>{{ object.direccion|default:'—' }}</dd></div>
+</dl>
+<h2>Productos que entrega</h2>
+{% if vinculos %}
+<ul class="lista-simple">
+{% for v in vinculos %}
+<li><span><strong>{{ v.producto.nombre }}</strong> <small>Lote {{ v.producto.lote|default:'sin lote' }}</small></span>
+{% if puede.editar_productores %}
+<form method="post" action="{% url 'productores:quitar' object.pk v.producto.pk %}">{% csrf_token %}<button class="peligro chico" type="submit" aria-label="Quitar {{ v.producto.nombre }}">Quitar</button></form>
+{% endif %}
+</li>
+{% endfor %}
+</ul>
+{% else %}
+<p>Todavía no tiene productos vinculados.</p>
+{% endif %}
+{% if puede.editar_productores and form_vincular.fields.producto.queryset.exists %}
+<form method="post" action="{% url 'productores:vincular' object.pk %}" class="en-linea">{% csrf_token %}
+<label for="id_producto">Agregar producto</label>
+{{ form_vincular.producto }}
+<button type="submit">Agregar</button>
+</form>
+{% endif %}
+<p class="ayuda">Creado por {{ object.creado_por }} · Última edición de {{ object.actualizado_por }} el {{ object.actualizado|date:'d/m/Y H:i' }}</p>
+</div>
+{% if puede.editar_productores %}
+<form method="post" action="{% url 'productores:estado' object.pk %}">{% csrf_token %}
+<button class="{% if object.activo %}peligro{% else %}secundario{% endif %}" type="submit">{% if object.activo %}Desactivar productor{% else %}Volver a activar{% endif %}</button>
+<span class="ayuda">Desactivar no borra: el productor deja de aparecer al registrar comprobantes y conserva su historial.</span>
+</form>
+{% endif %}
+{% endblock %}
