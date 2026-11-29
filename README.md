@@ -1,0 +1,101 @@
+# Sabor Andino – Sistema de acopio
+
+Sistema web para **Sabor Andino S.R.L.** (organización simulada): registra a los productores de los Valles Calchaquíes, los productos con su lote, el precio de referencia de cada campaña, los comprobantes de acopio, los anticipos y la cuenta de cada productor.
+
+Grupo 3 · Práctica Profesional II · Instituto Superior del Milagro Nº 8207 · 2026.
+
+## Integrantes y roles
+
+| Integrante | Rol Scrum | Qué hizo |
+|---|---|---|
+| María Catanese | Product Owner | Análisis, backlog, validación de cada historia y documentación |
+| Brian Yurquina | Scrum Master (Sprint 1) · Development Team | Pantallas, formularios y navegación |
+| Fernando López | Scrum Master (Sprint 2) · Development Team | Modelo de datos, reglas de negocio, permisos y pruebas |
+| Nahir Chávez | Development Team | Pruebas funcionales |
+
+## Qué vino en la plantilla y qué agregó el grupo
+
+El sistema se construyó sobre la **plantilla de la cátedra** (Django, PostgreSQL y Docker). El primer commit del repositorio es la plantilla sin cambios, así se puede comparar.
+
+| Vino en la plantilla | Agregó el grupo |
+|---|---|
+| Registro con aprobación del administrador, inicio y cierre de sesión, bloqueo tras cinco intentos | **Roles** (Gerencia, Administración, Compras, Acopiador): al aprobar una cuenta se asigna el rol; cambio de rol y desactivación; perfil |
+| Ejemplo de CRUD de productos y categorías (app `catalogo`) | Se reemplazó por **productores** (DNI/CUIT único, activar/desactivar sin borrar) y **productos con lote**, con la relación productor–producto |
+| Inicio con resumen | Inicio con el resumen del acopio de la campaña |
+| Docker, PostgreSQL, Gunicorn, Caddy y guías de instalación | **Precios de referencia** por campaña (solo Gerencia) |
+| 26 pruebas automáticas | **Comprobantes de acopio** con número único por campaña, kilos netos, importe y fecha de pago a 30 días; **carga diferida** de comprobantes hechos en papel; anulación con motivo |
+| | **Anticipos** con aviso de duplicado; **cuenta del productor**, listado por período y saldos pendientes |
+| | 31 pruebas automáticas nuevas, una o más por historia de usuario |
+
+## Instalar y ejecutar
+
+Requisitos: **Docker Desktop** (Windows) o Docker Engine (Ubuntu). No hace falta instalar Python ni PostgreSQL. La carpeta del proyecto tiene que estar **fuera de OneDrive**.
+
+Las guías completas de la cátedra están en `docs/01_WINDOWS.txt` y `docs/02_UBUNTU.txt`. Resumen en Windows (PowerShell, dentro de la carpeta del proyecto):
+
+1. Generar la configuración local (crea `.env` con claves propias; **nunca se sube a GitHub**):
+   ```
+   docker run --rm --mount "type=bind,source=$($PWD.Path),target=/workspace" -w /workspace python:3.12-slim-bookworm@sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70 python scripts/configurar.py
+   ```
+2. Construir e iniciar:
+   ```
+   docker compose up --build -d
+   ```
+3. Crear el administrador del sistema:
+   ```
+   docker compose exec web python manage.py createsuperuser
+   ```
+4. (Opcional) Cargar datos ficticios de Sabor Andino: campaña 2026, productos con lote, precios y tres productores DEMO:
+   ```
+   docker compose exec web python manage.py cargar_demo --usuario admin
+   ```
+5. Abrir **http://localhost:8000**.
+
+Para el primer uso: cada persona se registra en «Solicitá acceso» y el administrador (o un usuario con rol Administración) aprueba la cuenta y le asigna el rol en **Usuarios**.
+
+Detener y volver otro día: `docker compose stop` y `docker compose start`. No usar `docker compose down -v`: borra la base de datos.
+
+## Cómo ejecutar las pruebas
+
+```
+docker compose exec web python manage.py test --noinput
+docker compose exec web python manage.py check
+docker compose exec web python manage.py makemigrations --check --dry-run
+```
+
+Son 46 pruebas: 15 de la plantilla (cuentas) y 31 del grupo (roles, productores, precios, comprobantes, carga diferida, anticipos y cuentas).
+
+## Qué puede hacer cada rol
+
+| Función | Gerencia | Administración | Compras | Acopiador |
+|---|---|---|---|---|
+| Aprobar cuentas, asignar rol, desactivar | — | Sí | — | — |
+| Cargar y editar productores, vincular productos | Ver | Ver | Sí | Ver |
+| Cargar productos con lote | Sí | Ver | Sí | Ver |
+| Fijar campaña vigente y precios | Sí | Ver | Ver | Ver |
+| Registrar comprobantes (en el momento o carga diferida) | Ver | Ver | Sí | Sí |
+| Anular comprobantes con motivo | — | — | Sí | — |
+| Registrar anticipos | Ver | Ver | Sí | Sí |
+| Cuenta del productor, listados y saldos | Sí | Sí | Sí | — |
+
+Los permisos se controlan en el servidor, en cada vista (`cuentas/permisos.py`).
+
+## Carga diferida (sin señal en Cachi)
+
+El sistema es web y necesita conexión. Cuando en Cachi no hay señal, el acopiador hace el comprobante en papel, como hoy, y después lo carga marcando **carga diferida**, con el número del papel y la fecha y hora real de la entrega. El sistema no acepta dos veces el mismo número de papel en una campaña y calcula la fecha de pago desde la fecha real de la entrega.
+
+## Estructura
+
+```
+config/        configuración y rutas principales (plantilla)
+cuentas/       registro, aprobación y acceso (plantilla) + roles, usuarios y perfil (grupo)
+productores/   productores, productos con lote y su relación (grupo)
+precios/       campañas y precios de referencia (grupo)
+acopio/        comprobantes, carga diferida, anticipos, cuentas y listados (grupo)
+inicio/        inicio, salud y datos de ejemplo (plantilla, adaptado)
+templates/     pantallas
+static/css/    estilos (colores de Sabor Andino)
+docs/          guías de la cátedra
+```
+
+Cada app del grupo sigue el recorrido de la plantilla: ruta → vista → formulario → modelo → PostgreSQL. Las reglas de negocio que cambian datos (numerar y registrar comprobantes, anular, aprobar cuentas) están en `services.py`, dentro de transacciones.
