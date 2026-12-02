@@ -35,7 +35,29 @@ class ComprobanteForm(forms.Form):
 
 
 class AnulacionForm(forms.Form):
+    """Pide el motivo y la autorización de Gerencia (usuario y clave de otra persona)."""
+
     motivo = forms.CharField(widget=forms.Textarea(attrs={"rows": 3}), min_length=5, label="Motivo de la anulación")
+    autoriza_usuario = forms.CharField(label="Usuario de Gerencia que autoriza", max_length=150)
+    autoriza_clave = forms.CharField(label="Clave de Gerencia", widget=forms.PasswordInput, strip=False)
+
+    def __init__(self, *args, request=None, **kwargs):
+        self.request = request
+        super().__init__(*args, **kwargs)
+        self.autoriza = None
+
+    def clean(self):
+        from django.contrib.auth import authenticate
+        from cuentas.permisos import AUTORIZAR_ANULACIONES, tiene_rol
+        datos = super().clean()
+        if datos.get("autoriza_usuario") and datos.get("autoriza_clave"):
+            usuario = authenticate(self.request, username=datos["autoriza_usuario"], password=datos["autoriza_clave"])
+            if usuario is None or not tiene_rol(usuario, AUTORIZAR_ANULACIONES):
+                raise forms.ValidationError("La autorización no es válida: tiene que ser un usuario de Gerencia con su clave.")
+            if self.request is not None and usuario.pk == self.request.user.pk:
+                raise forms.ValidationError("La anulación la autoriza otra persona, no quien la pide.")
+            self.autoriza = usuario
+        return datos
 
 
 class AnticipoForm(forms.ModelForm):

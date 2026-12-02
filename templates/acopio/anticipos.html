@@ -14,9 +14,9 @@ Anticipos
 {% if anticipos %}
 <div class="tabla-scroll" tabindex="0" role="region" aria-label="Anticipos">
 <table>
-<thead><tr><th scope="col">Fecha</th><th scope="col">Productor</th><th scope="col">Importe</th><th scope="col">Autorizó</th><th scope="col">Cargó</th></tr></thead>
+<thead><tr><th scope="col">Fecha</th><th scope="col">Productor</th><th scope="col">Importe</th><th scope="col">Autorizó</th><th scope="col">Cargó</th><th scope="col">Estado</th></tr></thead>
 <tbody>
-{% for a in anticipos %}<tr><td>{{ a.fecha|date:'d/m/Y' }}</td><td>{{ a.productor }}</td><td class="numero">$ {{ a.importe }}</td><td>{{ a.autorizado_por }}</td><td>{{ a.registrado_por }}</td></tr>{% endfor %}
+{% for a in anticipos %}<tr><td>{{ a.fecha|date:'d/m/Y' }}</td><td>{{ a.productor }}</td><td class="numero">$ {{ a.importe }}</td><td>{{ a.autorizado_por }}</td><td>{{ a.registrado_por }}</td><td>{% if a.estado == 'anulado' %}Anulado{% elif puede.anular %}<a href="{% url 'acopio:anular_anticipo' a.pk %}">Anular</a>{% else %}Registrado{% endif %}</td></tr>{% endfor %}
 </tbody>
 </table>
 </div>

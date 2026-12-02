@@ -5,9 +5,11 @@ from decimal import Decimal
 from django.core.management import call_command
 from django.urls import reverse
 from django.utils import timezone
-from inicio.pruebas_base import BaseSaborAndino
+from inicio.pruebas_base import CLAVE, BaseSaborAndino
 from productores.models import Productor
 from .models import Anticipo, Comprobante
+
+AUT = {"autoriza_usuario": "gerencia", "autoriza_clave": CLAVE}  # autorización de Gerencia para anular
 
 
 class AcopioTests(BaseSaborAndino):
@@ -78,16 +80,58 @@ class AcopioTests(BaseSaborAndino):
         self.cargar()
         c = Comprobante.objects.get()
         self.como("acopiador")
-        self.assertEqual(self.client.post(reverse("acopio:anular", args=[c.pk]), {"motivo": "Error de carga"}).status_code, 403)
+        self.assertEqual(self.client.post(reverse("acopio:anular", args=[c.pk]), {"motivo": "Error de carga", **AUT}).status_code, 403)
         self.como("compras")
-        self.client.post(reverse("acopio:anular", args=[c.pk]), {"motivo": "no"})
+        self.client.post(reverse("acopio:anular", args=[c.pk]), {"motivo": "no", **AUT})
         c.refresh_from_db()
         self.assertEqual(c.estado, "registrado")
-        self.client.post(reverse("acopio:anular", args=[c.pk]), {"motivo": "Kilos mal cargados"})
+        self.client.post(reverse("acopio:anular", args=[c.pk]), {"motivo": "Kilos mal cargados", **AUT})
         c.refresh_from_db()
-        self.assertEqual((c.estado, c.anulado_por), ("anulado", self.usuarios["compras"]))
+        self.assertEqual((c.estado, c.anulado_por, c.autorizado_anulacion_por), ("anulado", self.usuarios["compras"], self.usuarios["gerencia"]))
         self.cargar()
         self.assertTrue(Comprobante.objects.filter(numero="2026-00002").exists())  # el 00001 no se reutiliza
+
+    def test_anulacion_necesita_autorizacion_de_gerencia(self):
+        self.cargar()
+        c = Comprobante.objects.get()
+        self.como("compras")
+        r = self.client.post(reverse("acopio:anular", args=[c.pk]), {"motivo": "Kilos mal cargados"})
+        self.assertContains(r, "obligatorio")  # sin autorización no se anula
+        r = self.client.post(reverse("acopio:anular", args=[c.pk]), {"motivo": "Kilos mal cargados", "autoriza_usuario": "compras", "autoriza_clave": CLAVE})
+        self.assertContains(r, "La autorización no es válida")  # Compras no se autoriza a sí misma
+        r = self.client.post(reverse("acopio:anular", args=[c.pk]), {"motivo": "Kilos mal cargados", "autoriza_usuario": "gerencia", "autoriza_clave": "otra-clave-123"})
+        self.assertContains(r, "La autorización no es válida")  # clave equivocada
+        c.refresh_from_db()
+        self.assertEqual(c.estado, "registrado")
+
+    def test_anticipo_se_anula_y_deja_de_descontar(self):
+        self.cargar()
+        a = Anticipo.objects.create(campania=self.campania, productor=self.productor, fecha=date.today(), importe=Decimal("100000"),
+                                    autorizado_por="R. Zerpa", registrado_por=self.usuarios["compras"])
+        self.como("acopiador")
+        self.assertEqual(self.client.post(reverse("acopio:anular_anticipo", args=[a.pk]), {"motivo": "Se cargó dos veces", **AUT}).status_code, 403)
+        self.como("compras")
+        self.client.post(reverse("acopio:anular_anticipo", args=[a.pk]), {"motivo": "Se cargó dos veces", **AUT})
+        a.refresh_from_db()
+        self.assertEqual((a.estado, a.anulado_por, a.autorizado_anulacion_por), ("anulado", self.usuarios["compras"], self.usuarios["gerencia"]))
+        self.como("administracion")
+        r = self.client.get(reverse("acopio:cuenta", args=[self.productor.pk]))
+        self.assertEqual(r.context["c"]["total_anticipos"], Decimal("0"))  # el anulado ya no descuenta
+        r = self.client.get(reverse("acopio:listado"))
+        self.assertEqual(list(r.context["anticipos_anulados"]), [a])  # y aparece aparte en el listado
+
+    def test_comprobantes_y_anticipos_no_se_eliminan(self):
+        self.cargar()
+        c = Comprobante.objects.get()
+        a = Anticipo.objects.create(campania=self.campania, productor=self.productor, fecha=date.today(), importe=Decimal("1000"),
+                                    autorizado_por="R. Zerpa", registrado_por=self.usuarios["compras"])
+        with self.assertRaises(PermissionError):
+            c.delete()
+        with self.assertRaises(PermissionError):
+            a.delete()
+        self.como("admin")
+        self.assertEqual(self.client.post(reverse("admin:acopio_anticipo_change", args=[a.pk]), {"importe": "1"}).status_code, 403)
+        self.assertEqual(Comprobante.objects.count(), 1)
 
     # ----------------------------------------------------------- HU13
     def test_anticipo_y_aviso_de_repetido(self):
@@ -106,7 +150,7 @@ class AcopioTests(BaseSaborAndino):
         self.cargar()
         self.cargar()
         self.como("compras")
-        self.client.post(reverse("acopio:anular", args=[Comprobante.objects.get(numero="2026-00002").pk]), {"motivo": "Duplicado"})
+        self.client.post(reverse("acopio:anular", args=[Comprobante.objects.get(numero="2026-00002").pk]), {"motivo": "Duplicado", **AUT})
         Anticipo.objects.create(campania=self.campania, productor=self.productor, fecha=date.today(), importe=Decimal("100000"),
                                 autorizado_por="R. Zerpa", registrado_por=self.usuarios["compras"])
         self.como("administracion")

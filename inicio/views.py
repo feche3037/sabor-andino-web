@@ -22,7 +22,7 @@ def home(request):
             "productores": Productor.objects.filter(activo=True).count(),
             "comprobantes": comprobantes.count(),
             "kilos": comprobantes.aggregate(s=Sum("kilos_netos"))["s"] or 0,
-            "anticipos": Anticipo.objects.filter(campania=campania).aggregate(s=Sum("importe"))["s"] or 0,
+            "anticipos": Anticipo.objects.filter(campania=campania, estado="registrado").aggregate(s=Sum("importe"))["s"] or 0,
             "pendientes": (
                 Usuario.objects.filter(estado="pendiente").count()
                 if tiene_rol(request.user, GESTIONAR_USUARIOS)

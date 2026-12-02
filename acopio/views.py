@@ -9,7 +9,7 @@ from precios.models import Campania
 from productores.models import Productor
 from .forms import AnticipoForm, AnulacionForm, ComprobanteForm, PeriodoForm
 from .models import Anticipo, Comprobante
-from .services import ReglaDeNegocio, anular_comprobante, cuenta_productor, registrar_comprobante, saldos_pendientes
+from .services import ReglaDeNegocio, anular_anticipo, anular_comprobante, cuenta_productor, registrar_comprobante, saldos_pendientes
 
 
 @login_required
@@ -45,7 +45,7 @@ def nuevo_comprobante(request):
 
 @login_required
 def detalle_comprobante(request, pk):
-    comprobante = get_object_or_404(Comprobante.objects.select_related("productor", "producto", "registrado_por", "anulado_por"), pk=pk)
+    comprobante = get_object_or_404(Comprobante.objects.select_related("productor", "producto", "registrado_por", "anulado_por", "autorizado_anulacion_por"), pk=pk)
     return render(request, "acopio/comprobante_detalle.html", {"c": comprobante, "form_anular": AnulacionForm()})
 
 
@@ -54,14 +54,17 @@ def detalle_comprobante(request, pk):
 def anular(request, pk):
     """Anular con motivo, solo Compras (HU12)."""
     exigir_rol(request.user, ANULAR_COMPROBANTES)
-    get_object_or_404(Comprobante, pk=pk)
-    try:
-        anular_comprobante(comprobante_id=pk, motivo=request.POST.get("motivo", ""), usuario=request.user)
-    except ReglaDeNegocio as error:
-        messages.error(request, str(error))
-    else:
-        messages.success(request, "Comprobante anulado.")
-    return redirect("acopio:detalle", pk=pk)
+    comprobante = get_object_or_404(Comprobante, pk=pk)
+    form = AnulacionForm(request.POST, request=request)
+    if form.is_valid():
+        try:
+            anular_comprobante(comprobante_id=pk, motivo=form.cleaned_data["motivo"], usuario=request.user, autoriza=form.autoriza)
+        except ReglaDeNegocio as error:
+            form.add_error(None, str(error))
+        else:
+            messages.success(request, "Comprobante anulado con autorización de Gerencia.")
+            return redirect("acopio:detalle", pk=pk)
+    return render(request, "acopio/comprobante_detalle.html", {"c": comprobante, "form_anular": form})
 
 
 @login_required
@@ -69,8 +72,25 @@ def anticipos(request):
     campania = Campania.actual()
     return render(request, "acopio/anticipos.html", {
         "campania": campania,
-        "anticipos": Anticipo.objects.filter(campania=campania).select_related("productor", "registrado_por")[:100],
+        "anticipos": Anticipo.objects.filter(campania=campania).select_related("productor", "registrado_por", "anulado_por")[:100],
     })
+
+
+@login_required
+def anular_anticipo_vista(request, pk):
+    """Anular un anticipo con motivo y autorización de Gerencia: no se borra."""
+    exigir_rol(request.user, ANULAR_COMPROBANTES)
+    anticipo = get_object_or_404(Anticipo.objects.select_related("productor"), pk=pk)
+    form = AnulacionForm(request.POST or None, request=request)
+    if request.method == "POST" and form.is_valid():
+        try:
+            anular_anticipo(anticipo_id=pk, motivo=form.cleaned_data["motivo"], usuario=request.user, autoriza=form.autoriza)
+        except ReglaDeNegocio as error:
+            form.add_error(None, str(error))
+        else:
+            messages.success(request, "Anticipo anulado con autorización de Gerencia.")
+            return redirect("acopio:anticipos")
+    return render(request, "acopio/anticipo_anular.html", {"a": anticipo, "form": form})
 
 
 @login_required
@@ -117,7 +137,24 @@ def listado_periodo(request):
         if d.get("productor"):
             qs = qs.filter(productor=d["productor"])
     totales = qs.aggregate(kilos=Sum("kilos_netos"), importe=Sum("importe"))
-    return render(request, "acopio/listado.html", {"form": form, "comprobantes": qs.order_by("fecha_entrega"), "totales": totales})
+    # Las anulaciones se muestran aparte, para que se note si alguien anula demasiado
+    anulados = Comprobante.objects.filter(estado="anulado").select_related("productor", "anulado_por", "autorizado_anulacion_por")
+    anticipos_anulados = Anticipo.objects.filter(estado="anulado").select_related("productor", "anulado_por", "autorizado_anulacion_por")
+    if form.is_valid():
+        d = form.cleaned_data
+        if d.get("desde"):
+            anulados = anulados.filter(fecha_anulacion__date__gte=d["desde"])
+            anticipos_anulados = anticipos_anulados.filter(fecha_anulacion__date__gte=d["desde"])
+        if d.get("hasta"):
+            anulados = anulados.filter(fecha_anulacion__date__lte=d["hasta"])
+            anticipos_anulados = anticipos_anulados.filter(fecha_anulacion__date__lte=d["hasta"])
+        if d.get("productor"):
+            anulados = anulados.filter(productor=d["productor"])
+            anticipos_anulados = anticipos_anulados.filter(productor=d["productor"])
+    return render(request, "acopio/listado.html", {
+        "form": form, "comprobantes": qs.order_by("fecha_entrega"), "totales": totales,
+        "anulados": anulados.order_by("fecha_anulacion"), "anticipos_anulados": anticipos_anulados.order_by("fecha_anulacion"),
+    })
 
 
 @login_required

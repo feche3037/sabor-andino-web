@@ -66,32 +66,60 @@ def registrar_comprobante(*, usuario, productor, producto, procedencia, kilos_br
     )
 
 
-@transaction.atomic
-def anular_comprobante(*, comprobante_id, motivo, usuario):
-    """Anula con motivo, sin borrar: el número queda usado (HU12, regla 4)."""
+def _controlar_anulacion(motivo, usuario, autoriza):
+    """Reglas comunes: motivo obligatorio y autorización de Gerencia (otra persona)."""
+    from cuentas.permisos import AUTORIZAR_ANULACIONES, tiene_rol
     motivo = (motivo or "").strip()
     if len(motivo) < 5:
         raise ReglaDeNegocio("Escribí el motivo de la anulación (al menos 5 caracteres).")
+    if autoriza is None or not tiene_rol(autoriza, AUTORIZAR_ANULACIONES):
+        raise ReglaDeNegocio("La anulación la tiene que autorizar Gerencia con su usuario y clave.")
+    if autoriza.pk == usuario.pk:
+        raise ReglaDeNegocio("La anulación la autoriza otra persona, no quien la pide.")
+    return motivo
+
+
+@transaction.atomic
+def anular_comprobante(*, comprobante_id, motivo, usuario, autoriza):
+    """Anula con motivo y autorización de Gerencia, sin borrar: el número queda usado (HU12, regla 4)."""
+    motivo = _controlar_anulacion(motivo, usuario, autoriza)
     comprobante = Comprobante.objects.select_for_update().get(pk=comprobante_id)
     if comprobante.estado == Comprobante.Estado.ANULADO:
         raise ReglaDeNegocio("El comprobante ya estaba anulado.")
     comprobante.estado = Comprobante.Estado.ANULADO
     comprobante.motivo_anulacion = motivo
     comprobante.anulado_por = usuario
+    comprobante.autorizado_anulacion_por = autoriza
     comprobante.fecha_anulacion = timezone.now()
-    comprobante.save(update_fields=["estado", "motivo_anulacion", "anulado_por", "fecha_anulacion"])
+    comprobante.save(update_fields=["estado", "motivo_anulacion", "anulado_por", "autorizado_anulacion_por", "fecha_anulacion"])
     return comprobante
+
+
+@transaction.atomic
+def anular_anticipo(*, anticipo_id, motivo, usuario, autoriza):
+    """El anticipo es plata entregada: no se borra, se anula con motivo y autorización de Gerencia."""
+    motivo = _controlar_anulacion(motivo, usuario, autoriza)
+    anticipo = Anticipo.objects.select_for_update().get(pk=anticipo_id)
+    if anticipo.estado == "anulado":
+        raise ReglaDeNegocio("El anticipo ya estaba anulado.")
+    anticipo.estado = "anulado"
+    anticipo.motivo_anulacion = motivo
+    anticipo.anulado_por = usuario
+    anticipo.autorizado_anulacion_por = autoriza
+    anticipo.fecha_anulacion = timezone.now()
+    anticipo.save(update_fields=["estado", "motivo_anulacion", "anulado_por", "autorizado_anulacion_por", "fecha_anulacion"])
+    return anticipo
 
 
 def anticipo_repetido(productor, fecha, importe):
     """Aviso de posible duplicado: mismo productor, fecha e importe (HU13)."""
-    return Anticipo.objects.filter(productor=productor, fecha=fecha, importe=importe).exists()
+    return Anticipo.objects.filter(productor=productor, fecha=fecha, importe=importe, estado="registrado").exists()
 
 
 def cuenta_productor(productor, campania):
     """Cuenta del productor en la campaña: comprobantes, anticipos y saldo (HU14, regla 2)."""
     comprobantes = Comprobante.objects.filter(productor=productor, campania=campania, estado="registrado").select_related("producto")
-    anticipos = Anticipo.objects.filter(productor=productor, campania=campania)
+    anticipos = Anticipo.objects.filter(productor=productor, campania=campania, estado="registrado")
     total_kilos = comprobantes.aggregate(s=Sum("kilos_netos"))["s"] or Decimal("0")
     total_importe = comprobantes.aggregate(s=Sum("importe"))["s"] or Decimal("0")
     total_anticipos = anticipos.aggregate(s=Sum("importe"))["s"] or Decimal("0")

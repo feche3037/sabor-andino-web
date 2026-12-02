@@ -21,8 +21,15 @@ class ComprobanteAdmin(admin.ModelAdmin):
 
 @admin.register(Anticipo)
 class AnticipoAdmin(admin.ModelAdmin):
-    list_display = ("productor", "fecha", "importe", "autorizado_por", "registrado_por")
-    list_filter = ("campania",)
+    list_display = ("productor", "fecha", "importe", "estado", "autorizado_por", "registrado_por")
+    list_filter = ("campania", "estado")
+
+    # Los anticipos se registran y anulan desde el sistema: el panel solo los muestra
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
 
     def has_delete_permission(self, request, obj=None):
         return False

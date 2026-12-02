@@ -18,4 +18,24 @@ Comprobantes por período
 </tbody>
 </table>
 </div>
+<h2>Anulaciones del período</h2>
+<p>Las anulaciones se muestran aparte, con quién las pidió y quién las autorizó, para que se vea si alguien anula demasiado.</p>
+<div class="tabla-scroll" tabindex="0" role="region" aria-label="Comprobantes anulados">
+<table>
+<caption>{{ anulados|length }} comprobante{{ anulados|length|pluralize }} anulado{{ anulados|length|pluralize }}</caption>
+<thead><tr><th scope="col">Fecha de anulación</th><th scope="col">Número</th><th scope="col">Productor</th><th scope="col">Importe</th><th scope="col">Pidió</th><th scope="col">Autorizó</th><th scope="col">Motivo</th></tr></thead>
+<tbody>
+{% for x in anulados %}<tr><td>{{ x.fecha_anulacion|date:'d/m/Y H:i' }}</td><td><a href="{{ x.get_absolute_url }}">{{ x.numero }}</a></td><td>{{ x.productor }}</td><td class="numero">$ {{ x.importe }}</td><td>{{ x.anulado_por }}</td><td>{{ x.autorizado_anulacion_por|default:'—' }}</td><td>{{ x.motivo_anulacion }}</td></tr>{% empty %}<tr><td colspan="7">No hay comprobantes anulados en ese período.</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
+<div class="tabla-scroll" tabindex="0" role="region" aria-label="Anticipos anulados">
+<table>
+<caption>{{ anticipos_anulados|length }} anticipo{{ anticipos_anulados|length|pluralize }} anulado{{ anticipos_anulados|length|pluralize }}</caption>
+<thead><tr><th scope="col">Fecha de anulación</th><th scope="col">Productor</th><th scope="col">Importe</th><th scope="col">Pidió</th><th scope="col">Autorizó</th><th scope="col">Motivo</th></tr></thead>
+<tbody>
+{% for a in anticipos_anulados %}<tr><td>{{ a.fecha_anulacion|date:'d/m/Y H:i' }}</td><td>{{ a.productor }}</td><td class="numero">$ {{ a.importe }}</td><td>{{ a.anulado_por }}</td><td>{{ a.autorizado_anulacion_por|default:'—' }}</td><td>{{ a.motivo_anulacion }}</td></tr>{% empty %}<tr><td colspan="6">No hay anticipos anulados en ese período.</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
 {% endblock %}

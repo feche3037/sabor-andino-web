@@ -24,13 +24,13 @@ Comprobante {{ c.numero }}
 </dl>
 <p class="ayuda">Registrado por {{ c.registrado_por }} el {{ c.creado|date:'d/m/Y H:i' }}</p>
 {% if c.estado == 'anulado' %}
-<div class="aviso">Anulado por {{ c.anulado_por }} el {{ c.fecha_anulacion|date:'d/m/Y H:i' }}. Motivo: {{ c.motivo_anulacion }}</div>
+<div class="aviso">Anulado por {{ c.anulado_por }} el {{ c.fecha_anulacion|date:'d/m/Y H:i' }}{% if c.autorizado_anulacion_por %}, con autorización de {{ c.autorizado_anulacion_por }} (Gerencia){% endif %}. Motivo: {{ c.motivo_anulacion }}</div>
 {% endif %}
 </div>
 {% if puede.anular and c.estado == 'registrado' %}
 <form method="post" action="{% url 'acopio:anular' c.pk %}" class="panel">{% csrf_token %}
 <h2>Anular comprobante</h2>
-<p>El comprobante no se borra: queda anulado, con el motivo, y su número no se vuelve a usar.</p>
+<p>El comprobante no se borra: queda anulado, con el motivo, y su número no se vuelve a usar. La anulación la autoriza Gerencia con su usuario y clave.</p>
 {% with form=form_anular %}{% include 'componentes/formulario.html' %}{% endwith %}
 <button class="peligro" type="submit">Anular comprobante</button>
 </form>

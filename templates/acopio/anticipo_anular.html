@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Anular anticipo
+{% endblock %}
+
+{% block content %}
+<div class="form-contenedor">
+<a class="volver" href="{% url 'acopio:anticipos' %}">← Volver a anticipos</a>
+<p class="antetitulo">Anticipo del {{ a.fecha|date:'d/m/Y' }}</p>
+<h1>Anular anticipo</h1>
+<p>{{ a.productor }} · $ {{ a.importe }} · autorizó {{ a.autorizado_por }}</p>
+{% if a.estado == 'anulado' %}
+<div class="aviso">Anulado por {{ a.anulado_por }} el {{ a.fecha_anulacion|date:'d/m/Y H:i' }}, con autorización de {{ a.autorizado_anulacion_por }}. Motivo: {{ a.motivo_anulacion }}</div>
+{% else %}
+<form method="post" class="panel">{% csrf_token %}
+<p>El anticipo no se borra: queda anulado con el motivo y deja de descontarse en la cuenta del productor. La anulación la autoriza Gerencia con su usuario y clave.</p>
+{% include 'componentes/formulario.html' %}
+<div class="acciones">
+<button class="peligro" type="submit">Anular anticipo</button>
+<a href="{% url 'acopio:anticipos' %}">Cancelar</a>
+</div>
+</form>
+{% endif %}
+</div>
+{% endblock %}

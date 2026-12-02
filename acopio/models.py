@@ -40,6 +40,8 @@ class Comprobante(models.Model):
     estado = models.CharField(max_length=12, choices=Estado.choices, default=Estado.REGISTRADO)
     motivo_anulacion = models.TextField(blank=True)
     anulado_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="comprobantes_anulados")
+    autorizado_anulacion_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True,
+                                                 related_name="anulaciones_comprobantes_autorizadas", verbose_name="anulación autorizada por")
     fecha_anulacion = models.DateTimeField(null=True, blank=True)
     registrado_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="comprobantes_registrados")
     creado = models.DateTimeField(auto_now_add=True)
@@ -55,6 +57,10 @@ class Comprobante(models.Model):
             models.CheckConstraint(condition=models.Q(carga_diferida=False) | ~models.Q(numero_papel=""), name="diferida_con_numero_papel"),
         ]
 
+    def delete(self, *args, **kwargs):
+        """Una operación que movió plata no se elimina: se anula con motivo (regla 4)."""
+        raise PermissionError("No se puede eliminar: se anula con motivo y autorización de Gerencia.")
+
     def __str__(self):
         return f"Comprobante {self.numero}"
 
@@ -69,6 +75,12 @@ class Anticipo(models.Model):
     importe = models.DecimalField(max_digits=14, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
     autorizado_por = models.CharField(max_length=80)
     observacion = models.CharField("observación", max_length=200, blank=True)
+    estado = models.CharField(max_length=12, choices=[("registrado", "Registrado"), ("anulado", "Anulado")], default="registrado")
+    motivo_anulacion = models.TextField(blank=True)
+    anulado_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="anticipos_anulados")
+    autorizado_anulacion_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True,
+                                                 related_name="anulaciones_anticipos_autorizadas", verbose_name="anulación autorizada por")
+    fecha_anulacion = models.DateTimeField(null=True, blank=True)
     registrado_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="anticipos_registrados")
     creado = models.DateTimeField(auto_now_add=True)
 
@@ -76,7 +88,12 @@ class Anticipo(models.Model):
         ordering = ["-fecha", "-pk"]
         constraints = [
             models.CheckConstraint(condition=models.Q(importe__gt=0), name="anticipo_importe_positivo"),
+            models.CheckConstraint(condition=models.Q(estado="registrado") | ~models.Q(motivo_anulacion=""), name="anticipo_anulado_con_motivo"),
         ]
+
+    def delete(self, *args, **kwargs):
+        """Una operación que movió plata no se elimina: se anula con motivo (regla 4)."""
+        raise PermissionError("No se puede eliminar: se anula con motivo y autorización de Gerencia.")
 
     def __str__(self):
         return f"Anticipo {self.productor} {self.fecha:%d/%m/%Y} $ {self.importe}"

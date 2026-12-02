@@ -23,9 +23,9 @@ El sistema se construyó sobre la **plantilla de la cátedra** (Django, PostgreS
 | Ejemplo de CRUD de productos y categorías (app `catalogo`) | Se reemplazó por **productores** (DNI/CUIT único, activar/desactivar sin borrar) y **productos con lote**, con la relación productor–producto |
 | Inicio con resumen | Inicio con el resumen del acopio de la campaña |
 | Docker, PostgreSQL, Gunicorn, Caddy y guías de instalación | **Precios de referencia** por campaña (solo Gerencia) |
-| 26 pruebas automáticas | **Comprobantes de acopio** con número único por campaña, kilos netos, importe y fecha de pago a 30 días; **carga diferida** de comprobantes hechos en papel; anulación con motivo |
+| 26 pruebas automáticas | **Comprobantes de acopio** con número único por campaña, kilos netos, importe y fecha de pago a 30 días; **carga diferida** de comprobantes hechos en papel; anulación con motivo y autorización de Gerencia (comprobantes y anticipos no se eliminan) |
 | | **Anticipos** con aviso de duplicado; **cuenta del productor**, listado por período y saldos pendientes |
-| | 32 pruebas automáticas nuevas, una o más por historia de usuario |
+| | 35 pruebas automáticas nuevas, una o más por historia de usuario |
 
 ## Instalar y ejecutar
 
@@ -63,7 +63,7 @@ docker compose exec web python manage.py check
 docker compose exec web python manage.py makemigrations --check --dry-run
 ```
 
-Son 47 pruebas: 15 de la plantilla (cuentas) y 32 del grupo (roles, productores, precios, comprobantes, carga diferida, anticipos y cuentas).
+Son 50 pruebas: 15 de la plantilla (cuentas) y 35 del grupo (roles, productores, precios, comprobantes, carga diferida, anulaciones, anticipos y cuentas).
 
 ## Qué puede hacer cada rol
 
@@ -74,7 +74,8 @@ Son 47 pruebas: 15 de la plantilla (cuentas) y 32 del grupo (roles, productores,
 | Cargar productos con lote | Sí | Ver | Sí | Ver |
 | Fijar campaña vigente y precios | Sí | Ver | Ver | Ver |
 | Registrar comprobantes (en el momento o carga diferida) | Ver | Ver | Sí | Sí |
-| Anular comprobantes con motivo | — | — | Sí | — |
+| Pedir la anulación de comprobantes y anticipos (con motivo) | — | — | Sí | — |
+| Autorizar anulaciones (con su usuario y clave) | Sí | — | — | — |
 | Registrar anticipos | Ver | Ver | Sí | Sí |
 | Cuenta del productor, listados y saldos | Sí | Sí | Sí | — |
 
@@ -83,6 +84,17 @@ Los permisos se controlan en el servidor, en cada vista (`cuentas/permisos.py`).
 ## Carga diferida (sin señal en Cachi)
 
 El sistema es web y necesita conexión. Cuando en Cachi no hay señal, el acopiador hace el comprobante en papel, como hoy, y después lo carga marcando **carga diferida**, con el número del papel y la fecha y hora real de la entrega. El sistema no acepta dos veces el mismo número de papel en una campaña y calcula la fecha de pago desde la fecha real de la entrega.
+
+## Las operaciones con plata no se eliminan
+
+Los comprobantes y los anticipos no se pueden eliminar: ni desde las pantallas, ni desde el panel de administración, ni desde el código (`delete()` da error). Se **anulan**:
+
+- Compras pide la anulación y escribe el motivo (obligatorio).
+- Gerencia la autoriza con su usuario y clave, en la misma pantalla. Nadie se autoriza a sí mismo.
+- Se guardan quién la pidió, quién la autorizó, la fecha y hora y el motivo.
+- Lo anulado deja de contar en la cuenta del productor, pero aparece aparte en **Cuentas → Comprobantes por período**, en «Anulaciones del período».
+
+Los productores y productos (datos maestros) se desactivan, no se borran.
 
 ## Estructura
 

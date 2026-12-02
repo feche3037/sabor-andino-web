@@ -187,5 +187,8 @@ class Command(BaseCommand):
                 fecha_pago=fecha_pago, carga_diferida=diferida, numero_papel=f"P-{papel:04d}" if diferida else "",
                 registrado_por=acopio,
             ))
-        anular_comprobante(comprobante_id=creados[5].pk, usuario=compras,
+        autoriza = get_user_model().objects.filter(rol="gerencia", is_active=True).first() or get_user_model().objects.filter(is_superuser=True).first()
+        if autoriza.pk == compras.pk:
+            return
+        anular_comprobante(comprobante_id=creados[5].pk, usuario=compras, autoriza=autoriza,
                            motivo="Se cargó el producto equivocado; se volvió a registrar.")
