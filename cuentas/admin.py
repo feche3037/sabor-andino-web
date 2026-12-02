@@ -1,10 +1,29 @@
+from django import forms
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.forms import UserChangeForm
 from .models import Usuario
+
+
+class UsuarioAdminForm(UserChangeForm):
+    """Evita activar desde /admin una cuenta que no fue aprobada (antes daba IntegrityError)."""
+
+    class Meta(UserChangeForm.Meta):
+        model = Usuario
+
+    def clean(self):
+        datos = super().clean()
+        if datos.get("is_active") and self.instance.estado != Usuario.Estado.APROBADO:
+            raise forms.ValidationError(
+                "Esta cuenta todavía no fue aprobada. Aprobala desde Usuarios → Solicitudes de acceso "
+                "eligiendo el rol: al aprobarla se activa sola."
+            )
+        return datos
 
 
 @admin.register(Usuario)
 class UsuarioAdmin(UserAdmin):
+    form = UsuarioAdminForm
     list_display = ("username", "email", "rol", "estado", "is_active", "is_superuser")
     readonly_fields = ("estado",)
     fieldsets = UserAdmin.fieldsets + (("Sabor Andino", {"fields": ("estado", "rol", "puesto")}),)

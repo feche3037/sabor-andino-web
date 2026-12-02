@@ -10,7 +10,7 @@ from django.db import models
 
 
 class Campania(models.Model):
-    anio = models.PositiveSmallIntegerField("año", unique=True, validators=[MinValueValidator(2020)])
+    anio = models.PositiveSmallIntegerField("año", unique=True, validators=[MinValueValidator(2015)])
     vigente = models.BooleanField(default=False)
 
     class Meta:

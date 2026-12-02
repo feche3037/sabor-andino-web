@@ -57,3 +57,16 @@ class RolesTests(BaseSaborAndino):
         self.como("administracion")
         html = self.client.get(reverse("inicio:home")).content.decode()
         self.assertIn(reverse("cuentas:solicitudes"), html)
+
+
+    def test_admin_no_activa_cuenta_pendiente(self):
+        """Activar una cuenta pendiente desde /admin muestra un aviso en lugar de un error."""
+        self.como("admin")
+        url = reverse("admin:cuentas_usuario_change", args=[self.pendiente.pk])
+        datos = {"username": "nueva", "email": "nueva@example.test", "is_active": "on",
+                 "date_joined_0": "2026-11-20", "date_joined_1": "10:00:00", "rol": "", "puesto": ""}
+        respuesta = self.client.post(url, datos)
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, "todavía no fue aprobada")
+        self.pendiente.refresh_from_db()
+        self.assertFalse(self.pendiente.is_active)

@@ -133,6 +133,18 @@ class AcopioTests(BaseSaborAndino):
         for rol in ("gerencia", "administracion", "compras", "acopiador", "admin"):
             self.como(rol)
             self.assertEqual(self.client.get(reverse("inicio:home")).status_code, 200)
-        call_command("cargar_demo", usuario="admin")
-        call_command("cargar_demo", usuario="admin")  # se puede repetir sin duplicar
-        self.assertEqual(Productor.objects.filter(apellido__endswith="(DEMO)").count(), 3)
+        call_command("cargar_demo", usuario="admin", clave="Demo-Sabor-Andino-2026")
+        call_command("cargar_demo", usuario="admin", clave="Demo-Sabor-Andino-2026")  # se puede repetir sin duplicar
+        from cuentas.models import Usuario
+        from precios.models import Campania, PrecioReferencia
+        from productores.models import Producto, ProductorProducto
+        from acopio.models import Anticipo, Comprobante
+        self.assertEqual(Productor.objects.filter(dni_cuit__startswith="900000").count(), 12)
+        for modelo in (Usuario, Campania, Producto, PrecioReferencia, Productor, ProductorProducto, Comprobante, Anticipo):
+            self.assertGreaterEqual(modelo.objects.count(), 10, modelo.__name__)
+        self.assertEqual(Comprobante.objects.filter(estado="anulado").count(), 1)
+        for rol in ("gerencia", "administracion", "compras", "acopiador"):
+            self.client.force_login(Usuario.objects.filter(rol=rol, username__endswith=".demo").first())
+            for nombre in ("inicio:home", "productores:lista", "acopio:comprobantes", "precios:precios", "acopio:anticipos", "acopio:saldos", "acopio:listado"):
+                esperado = 403 if rol == "acopiador" and nombre in ("acopio:saldos", "acopio:listado") else 200
+                self.assertEqual(self.client.get(reverse(nombre)).status_code, esperado, (rol, nombre))

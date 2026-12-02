@@ -25,7 +25,7 @@ El sistema se construyó sobre la **plantilla de la cátedra** (Django, PostgreS
 | Docker, PostgreSQL, Gunicorn, Caddy y guías de instalación | **Precios de referencia** por campaña (solo Gerencia) |
 | 26 pruebas automáticas | **Comprobantes de acopio** con número único por campaña, kilos netos, importe y fecha de pago a 30 días; **carga diferida** de comprobantes hechos en papel; anulación con motivo |
 | | **Anticipos** con aviso de duplicado; **cuenta del productor**, listado por período y saldos pendientes |
-| | 31 pruebas automáticas nuevas, una o más por historia de usuario |
+| | 32 pruebas automáticas nuevas, una o más por historia de usuario |
 
 ## Instalar y ejecutar
 
@@ -45,9 +45,9 @@ Las guías completas de la cátedra están en `docs/01_WINDOWS.txt` y `docs/02_U
    ```
    docker compose exec web python manage.py createsuperuser
    ```
-4. (Opcional) Cargar datos ficticios de Sabor Andino: campaña 2026, productos con lote, precios y tres productores DEMO:
+4. Cargar los datos de ejemplo de Sabor Andino (al menos 10 registros en cada tabla: 10 campañas, 10 productos con lote y precio, 12 productores, 24 comprobantes, 12 anticipos y 10 usuarios, uno o más por rol). Reemplazar `UNA_CLAVE` por una contraseña de 10 caracteres o más; es la clave de los usuarios de ejemplo (`gerencia.demo`, `admin.demo`, `compras.demo`, `acopio.demo`, etc.):
    ```
-   docker compose exec web python manage.py cargar_demo --usuario admin
+   docker compose exec web python manage.py cargar_demo --usuario admin --clave UNA_CLAVE
    ```
 5. Abrir **http://localhost:8000**.
 
@@ -63,7 +63,7 @@ docker compose exec web python manage.py check
 docker compose exec web python manage.py makemigrations --check --dry-run
 ```
 
-Son 46 pruebas: 15 de la plantilla (cuentas) y 31 del grupo (roles, productores, precios, comprobantes, carga diferida, anticipos y cuentas).
+Son 47 pruebas: 15 de la plantilla (cuentas) y 32 del grupo (roles, productores, precios, comprobantes, carga diferida, anticipos y cuentas).
 
 ## Qué puede hacer cada rol
 
