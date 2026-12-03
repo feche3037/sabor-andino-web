@@ -1,4 +1,4 @@
-/* Cambiá estas variables para adaptar la identidad de tu organización. */
+/* Identidad visual y variables de Sabor Andino */
 :root {
   --marca:#8f2a1c;
   --marca-oscura:#6b1e13;
@@ -10,7 +10,9 @@
   --error:#9b2626;
   --radio:12px;
 }
-* {
+*,
+*::before,
+*::after {
   box-sizing:border-box;
 }
 body {
@@ -42,6 +44,7 @@ button,.boton {
   font-weight:650;
   text-decoration:none;
   cursor:pointer;
+  transition:background-color 0.15s ease,border-color 0.15s ease;
 }
 button:hover,.boton:hover {
   background:var(--marca-oscura);
@@ -51,6 +54,10 @@ button:hover,.boton:hover {
   background:white;
   color:var(--marca);
   border-color:var(--borde);
+}
+.secundario:hover {
+  background:#f8f6f4;
+  color:var(--marca-oscura);
 }
 .peligro {
   background:#fff4f2;
@@ -317,6 +324,9 @@ textarea {
   text-decoration:none;
   color:var(--texto);
 }
+.fila:hover {
+  background:#f8f9f7;
+}
 .lista-recientes small,td small {
   display:block;
 }
@@ -527,9 +537,19 @@ button:disabled {
     font-size:30px;
   }
 }
+@media(max-width:480px) {
+  .en-linea select,
+  .en-linea input {
+    width:100%;
+    min-width:0;
+  }
+}
 @media(prefers-reduced-motion:reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     scroll-behavior:auto!important;
+    transition:none!important;
   }
 }
 
@@ -539,6 +559,7 @@ button:disabled {
 .en-linea select, .en-linea input { width:auto; min-width:160px; }
 .lista-simple { list-style:none; padding:0; margin:0 0 16px; }
 .lista-simple li { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 0; border-bottom:1px solid var(--borde); }
+.lista-simple li:hover { background:#f8f9f7; }
 .lista-simple form { margin:0; }
 button.chico, .boton.chico { min-height:34px; padding:4px 12px; font-size:.9em; }
 .oculto { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
