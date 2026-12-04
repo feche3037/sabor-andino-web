@@ -566,3 +566,14 @@ button.chico, .boton.chico { min-height:34px; padding:4px 12px; font-size:.9em; 
 .resumen > div { display:flex; flex-direction:column; padding:16px; background:var(--papel); border:1px solid var(--borde); border-radius:var(--radio); }
 .resumen > div span { color:var(--suave); font-size:.9em; }
 .resumen > div strong { font-size:1.5em; }
+/* ---- Ajustes 04/12 (Brian): solicitudes de acceso y pantallas chicas ---- */
+.solicitud form { align-items:center; }
+.solicitud form label { margin:0; white-space:nowrap; }
+.solicitud form button { white-space:nowrap; }
+@media(max-width:480px) {
+  /* va al final para que no lo pise la regla .en-linea de arriba */
+  .en-linea select,
+  .en-linea input { width:100%; min-width:0; }
+  .solicitud form { width:100%; }
+  .solicitud form select { flex:1 1 100%; }
+}
