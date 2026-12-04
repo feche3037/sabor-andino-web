@@ -66,7 +66,7 @@ class AnticipoForm(forms.ModelForm):
     class Meta:
         model = Anticipo
         fields = ("productor", "fecha", "importe", "autorizado_por", "observacion")
-        widgets = {"fecha": forms.DateInput(attrs={"type": "date"})}
+        widgets = {"fecha": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -83,8 +83,8 @@ class AnticipoForm(forms.ModelForm):
 
 
 class PeriodoForm(forms.Form):
-    desde = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
-    hasta = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
+    desde = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
+    hasta = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
     productor = forms.ModelChoiceField(queryset=Productor.objects.all(), required=False)
 
     def clean(self):
