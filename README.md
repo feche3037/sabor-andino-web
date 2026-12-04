@@ -13,25 +13,24 @@ Grupo 3 · Práctica Profesional II · Instituto Superior del Milagro Nº 8207 �
 | Fernando López | Scrum Master (Sprint 2) · Development Team | Modelo de datos, reglas de negocio, permisos y pruebas |
 | Nahir Chávez | Development Team | Pruebas funcionales |
 
-## Qué vino en la plantilla y qué agregó el grupo
+## Módulos del sistema
 
-El sistema se construyó sobre la **plantilla de la cátedra** (Django, PostgreSQL y Docker). El primer commit del repositorio es la plantilla sin cambios, así se puede comparar.
+Aplicación web desarrollada con **Django, PostgreSQL y Docker**.
 
-| Vino en la plantilla | Agregó el grupo |
-|---|---|
-| Registro con aprobación del administrador, inicio y cierre de sesión, bloqueo tras cinco intentos | **Roles** (Gerencia, Administración, Compras, Acopiador): al aprobar una cuenta se asigna el rol; cambio de rol y desactivación; perfil |
-| Ejemplo de CRUD de productos y categorías (app `catalogo`) | Se reemplazó por **productores** (DNI/CUIT único, activar/desactivar sin borrar) y **productos con lote**, con la relación productor–producto |
-| Inicio con resumen | Inicio con el resumen del acopio de la campaña |
-| Docker, PostgreSQL, Gunicorn, Caddy y guías de instalación | **Precios de referencia** por campaña (solo Gerencia) |
-| 26 pruebas automáticas | **Comprobantes de acopio** con número único por campaña, kilos netos, importe y fecha de pago a 30 días; **carga diferida** de comprobantes hechos en papel; anulación con motivo y autorización de Gerencia (comprobantes y anticipos no se eliminan) |
-| | **Anticipos** con aviso de duplicado; **cuenta del productor**, listado por período y saldos pendientes |
-| | 35 pruebas automáticas nuevas, una o más por historia de usuario |
+| Módulo | Qué resuelve | Historias |
+|---|---|---|
+| `cuentas` | Registro con aprobación y rol, ingreso seguro con bloqueo por intentos, gestión de usuarios, perfil y matriz de permisos por rol | HU01–HU04 |
+| `productores` | Padrón de productores (DNI/CUIT único, activar o desactivar sin borrar) y productos con lote vinculados a cada productor | HU05–HU08, HU17 |
+| `precios` | Campaña vigente y precio de referencia por kilo de cada producto (solo Gerencia) | HU09 |
+| `acopio` | Comprobantes con número único y cálculos automáticos, carga diferida, anticipos con aviso de duplicado y anulaciones con autorización de Gerencia | HU10–HU13 |
+| `acopio` (cuentas) | Cuenta de cada productor, comprobantes por período, anulaciones del período y saldos pendientes | HU14–HU16 |
+| `inicio` | Resumen de la campaña según el rol y datos de ejemplo (`cargar_demo`) | Todas |
 
 ## Instalar y ejecutar
 
 Requisitos: **Docker Desktop** (Windows) o Docker Engine (Ubuntu). No hace falta instalar Python ni PostgreSQL. La carpeta del proyecto tiene que estar **fuera de OneDrive**.
 
-Las guías completas de la cátedra están en `docs/01_WINDOWS.txt` y `docs/02_UBUNTU.txt`. Resumen en Windows (PowerShell, dentro de la carpeta del proyecto):
+Las guías completas de instalación están en `docs/01_WINDOWS.txt` y `docs/02_UBUNTU.txt`. Resumen en Windows (PowerShell, dentro de la carpeta del proyecto):
 
 1. Generar la configuración local (crea `.env` con claves propias; **nunca se sube a GitHub**):
    ```
@@ -63,7 +62,7 @@ docker compose exec web python manage.py check
 docker compose exec web python manage.py makemigrations --check --dry-run
 ```
 
-Son 50 pruebas: 15 de la plantilla (cuentas) y 35 del grupo (roles, productores, precios, comprobantes, carga diferida, anulaciones, anticipos y cuentas).
+Son 50 pruebas, agrupadas por aplicación: cuentas (22), productores (8), precios (4) y acopio (16). Cubren todas las historias de usuario.
 
 ## Qué puede hacer cada rol
 
@@ -99,15 +98,16 @@ Los productores y productos (datos maestros) se desactivan, no se borran.
 ## Estructura
 
 ```
-config/        configuración y rutas principales (plantilla)
-cuentas/       registro, aprobación y acceso (plantilla) + roles, usuarios y perfil (grupo)
-productores/   productores, productos con lote y su relación (grupo)
-precios/       campañas y precios de referencia (grupo)
-acopio/        comprobantes, carga diferida, anticipos, cuentas y listados (grupo)
-inicio/        inicio, salud y datos de ejemplo (plantilla, adaptado)
+config/        configuración y rutas principales
+cuentas/       registro, aprobación con rol, acceso, usuarios y perfil
+productores/   productores, productos con lote y su relación 
+precios/       campañas y precios de referencia 
+acopio/        comprobantes, carga diferida, anticipos, cuentas y listados 
+inicio/        inicio, salud y datos de ejemplo
 templates/     pantallas
 static/css/    estilos (colores de Sabor Andino)
-docs/          guías de la cátedra
+docs/          guías de instalación
+docs-proyecto/ DER y DFD (draw.io), planilla Scrum, planilla de pruebas y manuales de uso por rol
 ```
 
-Cada app del grupo sigue el recorrido de la plantilla: ruta → vista → formulario → modelo → PostgreSQL. Las reglas de negocio que cambian datos (numerar y registrar comprobantes, anular, aprobar cuentas) están en `services.py`, dentro de transacciones.
+Cada módulo sigue el recorrido ruta → vista → formulario → modelo → PostgreSQL. Las reglas de negocio que cambian datos (numerar y registrar comprobantes, anular, aprobar cuentas) están en `services.py`, dentro de transacciones.
