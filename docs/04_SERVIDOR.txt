@@ -1,8 +1,9 @@
 Instalar para el cliente
 
 El servidor ejecuta Django y PostgreSQL. Los clientes acceden por HTTPS desde un
-navegador, sin instalar Docker. Esta guía se aplica al sistema base; cada grupo debe
-validar sus procesos, permisos y capacidad antes de incorporar datos reales.
+navegador, sin instalar Docker: el acopiador desde el celular y la oficina desde
+la computadora. Antes de incorporar datos reales, Sabor Andino debe validar sus
+procesos, permisos y capacidad en una prueba piloto.
 
 Elegir el servidor
 
@@ -32,7 +33,7 @@ Instalación nueva
 
 1. Copiar el código en una carpeta nueva del servidor. Usar su commit o ZIP verificado.
 2. Instalar Docker siguiendo la guía oficial y generar .env como en Ubuntu.
-3. Editar .env: elegir COMPOSE_PROJECT_NAME=pp2_cliente, mantener claves nuevas,
+3. Editar .env: mantener COMPOSE_PROJECT_NAME=sabor_andino, mantener claves nuevas,
    agregar APP_DOMAIN=sistema.ejemplo.com (reemplazar por el dominio real), y
    establecer DJANGO_DEBUG=False. No escribir https:// en APP_DOMAIN.
 4. Elegir una de las alternativas HTTPS de abajo antes de iniciar el proxy.
@@ -55,8 +56,8 @@ Dominio público
 
 Apuntar el DNS del dominio a la IP del servidor y permitir 80/443 según la política
 de red. Caddy obtiene el certificado automáticamente si se cumplen los requisitos
-del dominio y conectividad. No se configuró ni publicó un dominio real al construir
-la plantilla; cada despliegue necesita comprobarlo con su propia infraestructura.
+del dominio y conectividad. Durante el proyecto no se publicó un dominio real;
+cada instalación necesita comprobarlo con su propia infraestructura.
 
 Red local
 
@@ -66,7 +67,7 @@ infra/Caddyfile antes del inicio. Caddy genera una autoridad certificadora local
 Exportar su certificado público (nunca su clave privada):
 
 
-docker compose -f compose.servidor.yaml cp proxy:/data/caddy/pki/authorities/local/root.crt ./pp2-ca-publica.crt
+docker compose -f compose.servidor.yaml cp proxy:/data/caddy/pki/authorities/local/root.crt ./sabor-andino-ca-publica.crt
 
 
 El responsable del equipo debe instalar y confiar en ese certificado público en
@@ -77,12 +78,13 @@ el volumen de certificados: su pérdida exige planificar una nueva confianza.
 Verificación del cliente
 
 Abrir https://DOMINIO/salud/: debe responder {"estado":"ok"}.
-Comprobar login, registro pendiente, aprobación, CRUD, cierre de sesión y permisos.
+Comprobar ingreso, registro pendiente, aprobación con rol, carga de comprobantes y
+anticipos, anulación con autorización de Gerencia, cierre de sesión y permisos.
 Verificar que HTTP redirige a HTTPS y que el navegador confía en el certificado.
 En este modo se utilizan cookies seguras y la clave propia del servidor.
 
 No distribuir credenciales de superusuario. No mostrar claves, datos personales
-ni logs completos en capturas de clase. No modificar SECURE_PROXY_SSL_HEADER
+ni logs completos en capturas. No modificar SECURE_PROXY_SSL_HEADER
 ni abrir el puerto de Gunicorn sin revisar la frontera de confianza del proxy.
 
 Actualizaciones y recuperación
@@ -95,4 +97,4 @@ restaurar el conjunto en un destino nuevo. No ejecutar down -v ni borrar bases.
 
 En un servidor con datos reales, los backups automáticos, su cifrado, conservación
 externa y monitoreo deben ser configurados por el responsable. Los volúmenes Docker
-son persistencia, no un respaldo. Consultar ENTREGA_COMPLETA.txt (ENTREGA_COMPLETA.txt).
+son persistencia, no un respaldo. Consultar 05_RESPALDOS.txt.

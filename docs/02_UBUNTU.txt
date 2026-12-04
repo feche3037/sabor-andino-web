@@ -22,7 +22,7 @@ no cambies esos permisos en un equipo compartido sin autorización. La alternati
 es ejecutar los comandos Docker con sudo según las reglas del equipo.
 
 Instalá VS Code y Git si los necesitás. No hace falta instalar PostgreSQL ni Python
-para ejecutar la plantilla: se incluyen en los contenedores.
+para ejecutar el sistema: se incluyen en los contenedores.
 
 2. Abrir el código
 
@@ -83,5 +83,5 @@ No uses chmod 777 ni elimines la base para resolver un error de permisos.
 Dos proyectos en el mismo equipo
 
 Cada copia debe tener otro COMPOSE_PROJECT_NAME y APP_PORT en su .env.
-Por ejemplo pp2_otro_grupo y 8001. No cambies el nombre de un proyecto existente
+Por ejemplo sabor_andino_pruebas y 8001. No cambies el nombre de un proyecto existente
 sin planificarlo: sus datos siguen en el volumen del nombre anterior.

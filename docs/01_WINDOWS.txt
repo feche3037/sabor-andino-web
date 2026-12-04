@@ -1,6 +1,6 @@
 Instalación en Windows
 
-Al terminar podrás abrir el sistema en tu navegador y modificar el código desde
+Al terminar podrás abrir el sistema Sabor Andino en tu navegador y modificar el código desde
 Visual Studio Code. Esta guía usa PowerShell y contenedores Linux.
 
 1. Comprobar el equipo
@@ -8,7 +8,7 @@ Visual Studio Code. Esta guía usa PowerShell y contenedores Linux.
 Recomendamos Windows 11 de 64 bits con soporte vigente, 8 GB de RAM como mínimo
 para Docker Desktop y 16 GB para trabajar con comodidad junto con editor y Zoom.
 Reservá unos 20 GB libres, preferentemente en SSD. Son referencias iniciales:
-el consumo final depende del sistema que desarrolle el grupo.
+el consumo final depende de la cantidad de datos y de usuarios.
 
 Docker necesita virtualización habilitada en BIOS/UEFI y WSL 2. Comprobá los
 requisitos oficiales (https://docs.docker.com/desktop/setup/install/windows-install/)
@@ -37,7 +37,7 @@ No hace falta instalar Python ni PostgreSQL en Windows.
 
 3. Abrir y configurar el proyecto
 
-Extraé el ZIP en una carpeta propia, por ejemplo C:\Proyectos\plantilla-pp2.
+Extraé el ZIP en una carpeta propia, por ejemplo C:\Proyectos\sabor-andino-web.
 No lo ejecutes dentro del ZIP. Evitá carpetas sincronizadas con OneDrive.
 Abrí esa carpeta en VS Code y una terminal PowerShell. Confirmá que estás en la
 carpeta correcta con Get-ChildItem: debe aparecer compose.yaml.
@@ -70,9 +70,9 @@ No uses 0.0.0.0 como dirección del navegador.
 docker compose exec web python manage.py createsuperuser
 
 
-Elegí un nombre de usuario en minúsculas, un correo y una contraseña propia.
-Al escribir la contraseña no se ven caracteres: es normal. No omitas los avisos
-sobre contraseñas débiles. El primer administrador ya queda aprobado.
+Elegí un nombre de usuario en minúsculas, un correo (es obligatorio) y una
+contraseña propia de al menos 10 caracteres. Al escribir la contraseña no se ven
+caracteres: es normal. El primer administrador ya queda aprobado.
 
 Continuá con el primer recorrido (03_PRIMEROS_PASOS.txt).
 
@@ -109,12 +109,9 @@ Problema: Cambiaste POSTGRES_PASSWORD y dejó de conectar
 Qué hacer: Cambiar .env no cambia la clave de una base ya creada. Recuperá la configuración original o pedí asistencia para rotarla con respaldo.
 
 Problema: Sin permisos para ingresar
-Qué hacer: La cuenta requiere aprobación. Seguí la guía de primeros pasos.
+Qué hacer: La cuenta requiere aprobación. Administración la aprueba desde Usuarios y le asigna un rol.
 
 Problema: Bloqueo después de varios errores
 Qué hacer: Esperá 15 minutos o pedile al administrador un desbloqueo del usuario.
 
 Esta guía está escrita para PowerShell. No copies variantes de Bash en CMD.
-La ejecución nativa en Windows se debe comprobar con un alumno piloto antes de
-distribuirla a toda la comisión; la prueba automatizada del contenedor no sustituye
-esa comprobación del equipo y WSL.
