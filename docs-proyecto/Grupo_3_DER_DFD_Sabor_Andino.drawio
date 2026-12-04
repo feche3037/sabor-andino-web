@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mxfile host="app.diagrams.net" agent="Claude" version="24.0.0">
+<mxfile host="app.diagrams.net" version="24.0.0">
 <diagram id="DER" name="DER"><mxGraphModel dx="1660" dy="1230" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1660" pageHeight="1230" background="#FFFFFF" math="0" shadow="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
 <mxCell id="n2" value="USUARIO" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;rounded=1;arcSize=4;fillColor=#8F2A1C;strokeColor=#8F2A1C;fontColor=#FFFFFF;swimlaneFillColor=#FFFFFF;fontSize=13;" vertex="1" parent="1"><mxGeometry x="420" y="70" width="260" height="250" as="geometry"/></mxCell>
 <mxCell id="n2r0" value="&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;&amp;nbsp;&lt;u&gt;id&lt;/u&gt;" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;html=1;fontSize=11;fontColor=#2B1D17;" vertex="1" parent="n2"><mxGeometry y="30" width="260" height="22" as="geometry"/></mxCell>
