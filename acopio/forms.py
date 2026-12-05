@@ -77,6 +77,8 @@ class AnticipoForm(forms.ModelForm):
         from .services import anticipo_repetido
         datos = super().clean()
         p, f, i = datos.get("productor"), datos.get("fecha"), datos.get("importe")
+        if f and f > timezone.localdate():
+            self.add_error("fecha", "La fecha del anticipo no puede ser futura.")
         if p and f and i and anticipo_repetido(p, f, i) and not datos.get("confirmar_repetido"):
             raise forms.ValidationError("Ya hay un anticipo igual para este productor en esa fecha. Si es otro anticipo, marcá la confirmación.")
         return datos

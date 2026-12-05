@@ -17,7 +17,7 @@ class PreciosTests(BaseSaborAndino):
     def test_otros_roles_solo_consultan(self):
         for rol in ("compras", "acopiador", "administracion"):
             self.como(rol)
-            self.assertContains(self.client.get(reverse("precios:precios")), "2850")
+            self.assertContains(self.client.get(reverse("precios:precios")), "2.850")
             self.assertEqual(self.client.post(reverse("precios:precios"), {"producto": self.comino.pk, "precio_kg": "1"}).status_code, 403)
 
     def test_precio_debe_ser_positivo(self):

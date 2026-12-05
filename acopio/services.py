@@ -140,5 +140,5 @@ def saldos_pendientes(campania):
         c = cuenta_productor(productor, campania)
         if c["saldo"] > 0:
             filas.append({"productor": productor, **c})
-    lejos = timezone.localdate() + timedelta(days=3650)
+    lejos = timezone.localdate() - timedelta(days=1)
     return sorted(filas, key=lambda f: (f["proximo_pago"] or lejos, str(f["productor"])))
